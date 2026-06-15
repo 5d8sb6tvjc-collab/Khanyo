@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Visual Effect Demo</title>
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  transition: background-color .3s;
+  font-family: Arial, sans-serif;
+  background-color: #f0f0f0;
+}
+
+#content {
+  text-align: center;
+  animation: zoom 1.5s infinite alternate ease-in-out;
+  z-index: 10;
+}
+
+@keyframes zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.5); }
+}
+
+.flash {
+  filter: brightness(2);
+}
+
+/* Styled Anchor Link */
+#action-link {
+  font-size: 1.2rem;
+  display: inline-block;
+  margin-top: 20px;
+  color: #0066cc;
+  text-decoration: none;
+  font-weight: bold;
+  border-bottom: 2px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+  cursor: pointer;
+}
+
+#action-link:hover {
+  color: #004499;
+  border-bottom-color: #004499;
+}
+
+/* Alerting link state when effects are active */
+#action-link.stop-state {
+  color: #d32f2f;
+}
+
+#action-link.stop-state:hover {
+  color: #b71c1c;
+  border-bottom-color: #b71c1c;
+}
+
+#timer {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  font-size: 1.5rem;
+  font-weight: bold;
+  display: none;
+  z-index: 20;
+}
+
+#warning {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  font-size: 0.9rem;
+  color: #d32f2f;
+  font-weight: bold;
+  display: none;
+  max-width: 300px;
+  z-index: 20;
+}
+</style>
+</head>
+<body>
+
+<div id="warning">
+  ⚠️ Warning: This demo contains flashing lights and rapid color changes. 
+  May be harmful to people with photosensitive epilepsy.
+</div>
+
+<div id="timer"></div>
+
+<div id="content">
+  <h1>⚨ Effect Demo ⚨</h1>
+  <a id="action-link" href="#" role="button">Start Effects & Open Link</a>
+</div>
+
+<script>
+const colors = ["red", "blue", "green", "yellow", "purple", "cyan", "orange"];
+let colorLoop, flashLoop, timerLoop;
+let isRunning = false;
+let remainingTime = 5 * 60; 
+
+const actionLink = document.getElementById("action-link");
+const warningDiv = document.getElementById("warning");
+const timerDiv = document.getElementById("timer");
+
+// Synthesize dog bark sound using Web Audio API
+function playDogBark() {
+  try {
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    const now = audioContext.currentTime;
+    
+    const osc1 = audioContext.createOscillator();
+    const gain1 = audioContext.createGain();
+    osc1.connect(gain1);
+    gain1.connect(audioContext.destination);
+    
+    osc1.frequency.setValueAtTime(150, now);
+    osc1.frequency.exponentialRampToValueAtTime(100, now + 0.15);
+    osc1.type = "square";
+    gain1.gain.setValueAtTime(0.3, now);
+    gain1.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+    
+    osc1.start(now);
+    osc1.stop(now + 0.15);
+    
+    const osc2 = audioContext.createOscillator();
+    const gain2 = audioContext.createGain();
+    osc2.connect(gain2);
+    gain2.connect(audioContext.destination);
+    
+    osc2.frequency.setValueAtTime(200, now + 0.2);
+    osc2.frequency.exponentialRampToValueAtTime(120, now + 0.35);
+    osc2.type = "square";
+    gain2.gain.setValueAtTime(0.3, now + 0.2);
+    gain2.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+    
+    osc2.start(now + 0.2);
+    osc2.stop(now + 0.35);
+  } catch (e) {
+    console.error("Web Audio API not supported or blocked", e);
+  }
+}
+
+function formatTime(seconds) {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+}
+
+function startEffects() {
+  isRunning = true;
+  remainingTime = 5 * 60;
+  
+  // UI Updates
+  actionLink.textContent = "Stop Effects";
+  actionLink.classList.add("stop-state");
+  warningDiv.style.display = "block";
+  timerDiv.style.display = "block";
+  timerDiv.textContent = formatTime(remainingTime);
+  
+  playDogBark();
+
+  colorLoop = setInterval(() => {
+    document.body.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+  }, 250);
+
+  flashLoop = setInterval(() => {
+    document.body.classList.toggle("flash");
+  }, 150);
+
+  timerLoop = setInterval(() => {
+    remainingTime--;
+    timerDiv.textContent = formatTime(remainingTime);
+    
+    if (remainingTime <= 0) {
+      stopEffects();
+    }
+  }, 1000);
+}
+
+function stopEffects() {
+  isRunning = false;
+  
+  clearInterval(colorLoop);
+  clearInterval(flashLoop);
+  clearInterval(timerLoop);
+  
+  // Reset UI elements
+  actionLink.textContent = "Start Effects & Open Link";
+  actionLink.classList.remove("stop-state");
+  warningDiv.style.display = "none";
+  timerDiv.style.display = "none";
+  
+  document.body.classList.remove("flash");
+  document.body.style.backgroundColor = "#f0f0f0";
+}
+
+// Click handler to run internal effects AND navigate
+actionLink.onclick = (event) => {
+  event.preventDefault(); // Prevents page jumping
+  
+  if (!isRunning) {
+    startEffects();
+    
+    // CHANGE THIS URL TO WHATEVER WEBSITE YOU WANT TO OPEN:
+    window.open("https://www.google.com", "_blank"); 
+  } else {
+    stopEffects();
+  }
+};
+</script>
+
+</body>
+</html>
