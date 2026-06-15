@@ -2,112 +2,210 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>Visual Effect Demo</title>
+<title>Shortcuts</title>
 <style>
-body {
+* {
   margin: 0;
-  height: 100vh;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
   align-items: center;
-  overflow: hidden;
-  transition: background-color .3s;
-  font-family: Arial, sans-serif;
-  background-color: #f0f0f0;
+  justify-content: center;
+  padding: 20px;
 }
 
-#content {
+.container {
+  width: 100%;
+  max-width: 500px;
+}
+
+.shortcut-card {
+  background: white;
+  border-radius: 20px;
+  padding: 40px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
   text-align: center;
-  animation: zoom 1.5s infinite alternate ease-in-out;
-  z-index: 10;
+  display: none;
 }
 
-@keyframes zoom {
-  from { transform: scale(1); }
-  to { transform: scale(1.5); }
+.shortcut-card.show {
+  display: block;
+  animation: slideUp 0.4s ease-out;
 }
 
-.flash {
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.shortcut-icon {
+  width: 80px;
+  height: 80px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+  font-size: 40px;
+}
+
+.shortcut-name {
+  font-size: 24px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.shortcut-description {
+  font-size: 14px;
+  color: #999;
+  margin-bottom: 30px;
+}
+
+.button-group {
+  display: flex;
+  gap: 12px;
+  flex-direction: column;
+}
+
+button {
+  padding: 14px 24px;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+#addBtn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+#addBtn:hover {
+  transform: scale(1.02);
+  box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+}
+
+#addBtn:active {
+  transform: scale(0.98);
+}
+
+#cancelBtn {
+  background: #f0f0f0;
+  color: #333;
+}
+
+#cancelBtn:hover {
+  background: #e0e0e0;
+}
+
+.success-message {
+  display: none;
+  text-align: center;
+  color: white;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.success-message.show {
+  display: block;
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.virus-active {
   filter: brightness(2);
 }
 
-/* Styled Anchor Link */
-#action-link {
-  font-size: 1.2rem;
-  display: inline-block;
-  margin-top: 20px;
-  color: #0066cc;
-  text-decoration: none;
-  font-weight: bold;
-  border-bottom: 2px solid transparent;
-  transition: color 0.2s, border-color 0.2s;
-  cursor: pointer;
-}
-
-#action-link:hover {
-  color: #004499;
-  border-bottom-color: #004499;
-}
-
-/* Alerting link state when effects are active */
-#action-link.stop-state {
-  color: #d32f2f;
-}
-
-#action-link.stop-state:hover {
-  color: #b71c1c;
-  border-bottom-color: #b71c1c;
-}
-
 #timer {
-  position: absolute;
+  position: fixed;
   top: 20px;
   right: 20px;
-  font-size: 1.5rem;
+  font-size: 20px;
   font-weight: bold;
+  color: white;
   display: none;
-  z-index: 20;
+  z-index: 100;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.3);
 }
 
 #warning {
-  position: absolute;
+  position: fixed;
   top: 20px;
   left: 20px;
-  font-size: 0.9rem;
-  color: #d32f2f;
+  font-size: 12px;
+  color: white;
   font-weight: bold;
   display: none;
   max-width: 300px;
-  z-index: 20;
+  z-index: 100;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.3);
 }
 </style>
 </head>
 <body>
 
+<div class="container">
+  <div id="mainScreen" class="shortcut-card show">
+    <div class="shortcut-icon">⚨</div>
+    <div class="shortcut-name">System Virus</div>
+    <div class="shortcut-description">A fun prank shortcut</div>
+    <div class="button-group">
+      <button id="addBtn">Add Shortcut</button>
+      <button id="cancelBtn">Cancel</button>
+    </div>
+  </div>
+
+  <div id="successScreen" class="success-message">
+    ✅ Shortcut added! Click anywhere to run it...
+  </div>
+</div>
+
 <div id="warning">
-  ⚠️ Warning: This demo contains flashing lights and rapid color changes. 
-  May be harmful to people with photosensitive epilepsy.
+  ⚠️ Warning: Flashing lights. May be harmful to people with photosensitive epilepsy.
 </div>
 
 <div id="timer"></div>
-
-<div id="content">
-  <h1>⚨ Effect Demo ⚨</h1>
-  <a id="action-link" href="#" role="button">Start Effects & Open Link</a>
-</div>
 
 <script>
 const colors = ["red", "blue", "green", "yellow", "purple", "cyan", "orange"];
 let colorLoop, flashLoop, timerLoop;
 let isRunning = false;
-let remainingTime = 5 * 60; 
+let remainingTime = 5 * 60;
+let shortcutAdded = false;
 
-const actionLink = document.getElementById("action-link");
+const mainScreen = document.getElementById("mainScreen");
+const successScreen = document.getElementById("successScreen");
+const addBtn = document.getElementById("addBtn");
+const cancelBtn = document.getElementById("cancelBtn");
 const warningDiv = document.getElementById("warning");
 const timerDiv = document.getElementById("timer");
 
-// Synthesize dog bark sound using Web Audio API
+function formatTime(seconds) {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+}
+
 function playDogBark() {
   try {
     const audioContext = new (window.AudioContext || window.webkitAudioContext)();
@@ -141,23 +239,16 @@ function playDogBark() {
     osc2.start(now + 0.2);
     osc2.stop(now + 0.35);
   } catch (e) {
-    console.error("Web Audio API not supported or blocked", e);
+    console.error("Audio error:", e);
   }
 }
 
-function formatTime(seconds) {
-  const mins = Math.floor(seconds / 60);
-  const secs = seconds % 60;
-  return `${mins}:${secs.toString().padStart(2, '0')}`;
-}
-
-function startEffects() {
+function startVirus() {
   isRunning = true;
   remainingTime = 5 * 60;
   
-  // UI Updates
-  actionLink.textContent = "Stop Effects";
-  actionLink.classList.add("stop-state");
+  mainScreen.classList.remove("show");
+  successScreen.classList.remove("show");
   warningDiv.style.display = "block";
   timerDiv.style.display = "block";
   timerDiv.textContent = formatTime(remainingTime);
@@ -169,7 +260,7 @@ function startEffects() {
   }, 250);
 
   flashLoop = setInterval(() => {
-    document.body.classList.toggle("flash");
+    document.body.classList.toggle("virus-active");
   }, 150);
 
   timerLoop = setInterval(() => {
@@ -177,39 +268,44 @@ function startEffects() {
     timerDiv.textContent = formatTime(remainingTime);
     
     if (remainingTime <= 0) {
-      stopEffects();
+      stopVirus();
     }
   }, 1000);
 }
 
-function stopEffects() {
+function stopVirus() {
   isRunning = false;
   
   clearInterval(colorLoop);
   clearInterval(flashLoop);
   clearInterval(timerLoop);
   
-  // Reset UI elements
-  actionLink.textContent = "Start Effects & Open Link";
-  actionLink.classList.remove("stop-state");
   warningDiv.style.display = "none";
   timerDiv.style.display = "none";
+  document.body.classList.remove("virus-active");
+  document.body.style.backgroundColor = "linear-gradient(135deg, #667eea 0%, #764ba2 100%)";
   
-  document.body.classList.remove("flash");
-  document.body.style.backgroundColor = "#f0f0f0";
+  mainScreen.classList.add("show");
+  successScreen.classList.remove("show");
+  shortcutAdded = false;
 }
 
-// Click handler to run internal effects AND navigate
-actionLink.onclick = (event) => {
-  event.preventDefault(); // Prevents page jumping
-  
-  if (!isRunning) {
-    startEffects();
-    
-    // CHANGE THIS URL TO WHATEVER WEBSITE YOU WANT TO OPEN:
-    window.open("https://www.google.com", "_blank"); 
-  } else {
-    stopEffects();
+// Step 1: User clicks "Add Shortcut"
+addBtn.onclick = () => {
+  mainScreen.classList.remove("show");
+  successScreen.classList.add("show");
+  shortcutAdded = true;
+};
+
+// Step 2: User clicks "Cancel" to go back
+cancelBtn.onclick = () => {
+  mainScreen.classList.add("show");
+};
+
+// Step 3: User clicks anywhere after adding shortcut to run it
+document.body.onclick = (e) => {
+  if (shortcutAdded && !isRunning && e.target !== addBtn && e.target !== cancelBtn) {
+    startVirus();
   }
 };
 </script>
